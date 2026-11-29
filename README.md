@@ -1,4 +1,4 @@
-# celeroncoder.tech
+# celeroncoder.com
 
 This is my personal portfolio website.
 

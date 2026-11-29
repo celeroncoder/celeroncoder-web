@@ -12,6 +12,7 @@ import type { Media as MediaType, Tag } from "@/payload-types";
 import { extractHeadings } from "@/lib/blog-toc";
 import { ContentsBox } from "@/components/contents-box";
 import { RetroPage, RetroTitle } from "@/components/retro-page";
+import { SITE_IMAGE, SITE_NAME, SITE_URL, TWITTER_HANDLE } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
 
@@ -29,12 +30,48 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     limit: 1,
   });
 
-  if (!post) return { title: "Post not found" };
+  if (!post) return { title: "Post not found", robots: { index: false, follow: false } };
+
+  const title = post.meta?.title || post.title;
+  const description = post.meta?.description || post.excerpt;
+  const url = `/blog/${slug}`;
+  const hero = typeof post.heroImage === "object" ? post.heroImage : null;
+  const heroFile = hero?.sizes?.hero?.url ? hero.sizes.hero : hero;
+  const image = heroFile?.url
+    ? {
+        url: heroFile.url,
+        alt: hero?.alt || title,
+        ...(heroFile.width && heroFile.height
+          ? { width: heroFile.width, height: heroFile.height }
+          : {}),
+      }
+    : SITE_IMAGE;
 
   return {
-    title: `${post.meta?.title || post.title} | Khushal Bhardwaj`,
-    description: post.meta?.description || post.excerpt,
+    title,
+    description,
+    openGraph: {
+      type: "article",
+      url,
+      siteName: SITE_NAME,
+      title,
+      description,
+      locale: "en_US",
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt,
+      authors: [SITE_URL],
+      images: [image],
+    },
+    twitter: {
+      card: heroFile?.url ? "summary_large_image" : "summary",
+      site: TWITTER_HANDLE,
+      creator: TWITTER_HANDLE,
+      title,
+      description,
+      images: [image],
+    },
     alternates: {
+      canonical: url,
       types: {
         "text/markdown": `/blog/${slug}.md`,
       },

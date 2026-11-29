@@ -80,7 +80,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
         collection: "posts",
         where: POSTS_WITH_SLUG,
         sort: "-publishedAt",
-        limit: 5,
+        pagination: false,
       });
 
       return markdownResponse(
