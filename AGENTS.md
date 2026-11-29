@@ -1,4 +1,4 @@
-# AGENTS.md - AI Agent Guidelines for celeroncoder.tech
+# AGENTS.md - AI Agent Guidelines for celeroncoder.com
 
 > Personal portfolio website built with Next.js 13 (App Router), TypeScript, and Tailwind CSS.
 
@@ -130,9 +130,12 @@ export function Projects() {
 1. **Client components**: Components using `motion`, hooks, or event handlers need `"use client"`
 2. **Fonts**: none are loaded; the site uses system Times New Roman / Courier New on purpose.
 3. **Anchor navigation**: Section IDs use lowercase (`id={title.toLowerCase()}`)
-4. **Home page**: name, then the full post list (`components/post-index.tsx`). No about or projects
-   sections; that data in `lib/site-content.ts` still feeds the Markdown mirrors (`lib/markdown-pages.ts`).
-5. **No API routes**: Static portfolio site
+4. **Home page**: name, then the full post list (`components/post-index.tsx`). The Markdown mirror
+   (`lib/markdown-pages.ts`) matches it: name, all posts, contact links.
+5. **SEO**: site-wide name, OG/Twitter image (the GitHub avatar URL) and handle live in
+   `lib/site-content.ts`. There is deliberately no site-wide description. Child `openGraph`/`twitter`
+   objects replace the layout's wholesale, so pages that set them must pass every field (including `images`).
+6. **No API routes**: Static portfolio site
 
 ---
 

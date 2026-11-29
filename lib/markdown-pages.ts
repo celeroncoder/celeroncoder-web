@@ -1,9 +1,6 @@
 import type { Post, Tag } from "@/payload-types";
 import {
-  aboutParagraphs,
   profile,
-  projects,
-  skills,
   socialLinks,
   writingLinks,
 } from "@/lib/site-content";
@@ -47,22 +44,7 @@ function postHtmlUrl(origin: string, slug: string): string {
 }
 
 export function renderHomeMarkdown(posts: Post[], origin: string): string {
-  const projectSections = projects.map((project) => {
-    const links = [
-      project.githubUrl
-        ? markdownLink("GitHub", project.githubUrl)
-        : "Private repository",
-      project.liveUrl ? markdownLink("Live", project.liveUrl) : null,
-    ].filter((link): link is string => link !== null);
-
-    return [
-      `### ${project.title}`,
-      project.description,
-      links.join(" | "),
-    ].join("\n\n");
-  });
-
-  const blogItems = posts.map(
+  const postItems = posts.map(
     (post) =>
       `- ${markdownLink(post.title, postMarkdownUrl(origin, post.slug))} (${formatDate(post.publishedAt)})`,
   );
@@ -75,17 +57,8 @@ export function renderHomeMarkdown(posts: Post[], origin: string): string {
 
   return [
     `# ${profile.name}`,
-    `**${profile.headline}**`,
-    profile.introduction,
-    "## Top skills",
-    skills.map((skill) => `- ${skill}`).join("\n"),
-    "## About",
-    aboutParagraphs.join("\n\n"),
-    "## Projects",
-    projectSections.join("\n\n"),
-    "## Blog",
-    blogItems.length > 0 ? blogItems.join("\n") : "No posts yet.",
-    markdownLink("View all posts", absoluteUrl(origin, "/blog.md")),
+    "## Posts",
+    postItems.length > 0 ? postItems.join("\n") : "No posts yet.",
     "## Contact",
     contactLinks.map((link) => `- ${link}`).join("\n"),
   ].join("\n\n");

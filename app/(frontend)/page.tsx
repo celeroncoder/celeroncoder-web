@@ -3,13 +3,32 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { PostIndex } from "@/components/post-index";
 import { RetroPage, RetroTitle } from "@/components/retro-page";
-import { profile } from "@/lib/site-content";
+import {
+  profile,
+  SITE_IMAGE,
+  SITE_NAME,
+  TWITTER_HANDLE,
+} from "@/lib/site-content";
 
 export const metadata: Metadata = {
-  title: "Khushal Bhardwaj | Full Stack Web Developer",
-  description:
-    "Portfolio of Khushal Bhardwaj, a Full Stack Web Developer based in Jaipur, India, building web apps with React and Next.js.",
+  title: { absolute: SITE_NAME },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    locale: "en_US",
+    images: [SITE_IMAGE],
+  },
+  twitter: {
+    card: "summary",
+    site: TWITTER_HANDLE,
+    creator: TWITTER_HANDLE,
+    title: SITE_NAME,
+    images: [SITE_IMAGE],
+  },
   alternates: {
+    canonical: "/",
     types: {
       "text/markdown": "/.md",
     },
