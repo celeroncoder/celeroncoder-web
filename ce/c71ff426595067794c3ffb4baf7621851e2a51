@@ -1,0 +1,44 @@
+lib/markdown-pages.ts
+  s_d4694d09fddd87::t_aa7ed79c40ef92 4,48,61-63
+lib/site-content.ts
+  s_d4694d09fddd87::t_08488928d56ede 1-11
+app/(frontend)/layout.tsx
+  s_d4694d09fddd87::t_08488928d56ede 6-12,16-38
+app/(frontend)/llm-markdown/[[...path]]/route.ts
+  s_d4694d09fddd87::t_aa7ed79c40ef92 83
+CHANGELOG.md
+  s_d4694d09fddd87::t_abffb14a790feb 10-18
+app/(frontend)/page.tsx
+  s_d4694d09fddd87::t_68ec28fbe0a531 6-12,16-32
+  s_d4694d09fddd87::t_08488928d56ede 15,34
+app/(frontend)/blog/page.tsx
+  s_d4694d09fddd87::t_393d080c31b24e 6-9,13,18-19,21-28
+  s_d4694d09fddd87::t_cb5ca7822bd401 12,14-17,20,29-30,32
+README.md
+  s_d4694d09fddd87::t_abffb14a790feb 1
+app/(frontend)/blog/[slug]/page.tsx
+  s_d4694d09fddd87::t_cb5ca7822bd401 15,35-38,41,47-48,51-65,67-72,74
+  s_d4694d09fddd87::t_68ec28fbe0a531 33,39-40,42-46,66
+  s_d4694d09fddd87::t_4adf55e843a811 34
+app/(frontend)/not-found.tsx
+  s_d4694d09fddd87::t_68ec28fbe0a531 1,5-8
+  s_d4694d09fddd87::t_fb3e73188da6a9 9
+AGENTS.md
+  s_d4694d09fddd87::t_abffb14a790feb 1,133-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cec71ff426595067794c3ffb4baf7621851e2a51",
+  "prompts": {},
+  "sessions": {
+    "s_d4694d09fddd87": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a336300d-48ab-4dec-a8ba-0e2809c80690",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Khushal Bhardwaj <khushalbhardwaj0111@gmail.com>"
+    }
+  }
+}
