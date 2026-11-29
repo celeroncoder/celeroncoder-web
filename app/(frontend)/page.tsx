@@ -5,7 +5,6 @@ import { PostIndex } from "@/components/post-index";
 import { RetroPage, RetroTitle } from "@/components/retro-page";
 import {
   profile,
-  SITE_DESCRIPTION,
   SITE_IMAGE,
   SITE_NAME,
   TWITTER_HANDLE,
@@ -18,7 +17,6 @@ export const metadata: Metadata = {
     url: "/",
     siteName: SITE_NAME,
     title: SITE_NAME,
-    description: SITE_DESCRIPTION,
     locale: "en_US",
     images: [SITE_IMAGE],
   },
@@ -27,7 +25,6 @@ export const metadata: Metadata = {
     site: TWITTER_HANDLE,
     creator: TWITTER_HANDLE,
     title: SITE_NAME,
-    description: SITE_DESCRIPTION,
     images: [SITE_IMAGE],
   },
   alternates: {

@@ -1,7 +1,6 @@
 import type { Post, Tag } from "@/payload-types";
 import {
   profile,
-  SITE_DESCRIPTION,
   socialLinks,
   writingLinks,
 } from "@/lib/site-content";
@@ -58,7 +57,6 @@ export function renderHomeMarkdown(posts: Post[], origin: string): string {
 
   return [
     `# ${profile.name}`,
-    SITE_DESCRIPTION,
     "## Posts",
     postItems.length > 0 ? postItems.join("\n") : "No posts yet.",
     "## Contact",

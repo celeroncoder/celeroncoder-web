@@ -9,12 +9,12 @@ All notable changes to this project are documented here. The format is based on
 
 - **Link previews and SEO**: the site URL is now `https://www.celeroncoder.com`
   (the old `.tech` domain is gone). Every page has Open Graph and Twitter
-  cards using the GitHub avatar (`public/avatar.jpg`); posts use their 1200×630
-  hero crop when they have one. The old "Full Stack Web Developer based in
-  Jaipur" title and description are replaced, titles use a `%s | Khushal
+  cards using the GitHub avatar; posts use their 1200×630 hero crop when they
+  have one. The old "Full Stack Web Developer based in Jaipur" title and
+  description are removed (pages other than posts have no description), titles use a `%s | Khushal
   Bhardwaj` template, pages set their own canonical URL, and 404s are noindex.
-- **Markdown home mirror matches the home page**: `/.md` is now the name, a
-  one-line description, every post, and contact links. The old headline,
+- **Markdown home mirror matches the home page**: `/.md` is now the name,
+  every post, and contact links. The old headline,
   skills, about, and projects content is removed from `lib/site-content.ts`.
 - **Early-web redesign**: every page is a plain white document in Times New
   Roman with classic blue/purple underlined links, a `[ GitHub | Twitter ]`

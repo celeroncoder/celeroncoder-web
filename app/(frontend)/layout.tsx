@@ -4,7 +4,6 @@ import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import {
-  SITE_DESCRIPTION,
   SITE_IMAGE,
   SITE_NAME,
   SITE_URL,
@@ -17,14 +16,12 @@ export const metadata: Metadata = {
     default: SITE_NAME,
     template: `%s | ${SITE_NAME}`,
   },
-  description: SITE_DESCRIPTION,
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
     title: SITE_NAME,
-    description: SITE_DESCRIPTION,
     locale: "en_US",
     images: [SITE_IMAGE],
   },
@@ -33,7 +30,6 @@ export const metadata: Metadata = {
     site: TWITTER_HANDLE,
     creator: TWITTER_HANDLE,
     title: SITE_NAME,
-    description: SITE_DESCRIPTION,
     images: [SITE_IMAGE],
   },
   icons: {

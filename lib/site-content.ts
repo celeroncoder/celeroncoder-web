@@ -1,9 +1,8 @@
 export const SITE_URL = "https://www.celeroncoder.com";
 export const SITE_NAME = "Khushal Bhardwaj";
-export const SITE_DESCRIPTION =
-  "Posts and notes by Khushal Bhardwaj, a full-stack software engineer.";
+// GitHub avatar, served by GitHub so it works on every deployment.
 export const SITE_IMAGE = {
-  url: "/avatar.jpg",
+  url: "https://avatars.githubusercontent.com/u/76873719?v=4",
   width: 375,
   height: 375,
   alt: "Khushal Bhardwaj",
