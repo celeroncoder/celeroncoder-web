@@ -1,0 +1,24 @@
+CHANGELOG.md
+  s_d4694d09fddd87::t_2f2b38aaf78af7 12-14,16-17
+lib/site-content.ts
+  s_d4694d09fddd87::t_2f2b38aaf78af7 3,5
+AGENTS.md
+  s_d4694d09fddd87::t_2f2b38aaf78af7 134-136
+  s_d4694d09fddd87::t_5b4ead421f5807 137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e6603ef2c5af0675dc0eb4478f2b5d50438034c8",
+  "prompts": {},
+  "sessions": {
+    "s_d4694d09fddd87": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a336300d-48ab-4dec-a8ba-0e2809c80690",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Khushal Bhardwaj <khushalbhardwaj0111@gmail.com>"
+    }
+  }
+}
