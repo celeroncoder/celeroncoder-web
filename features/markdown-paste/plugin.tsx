@@ -49,9 +49,11 @@ export function MarkdownPastePlugin() {
     const transformers = editorConfig?.features?.markdownTransformers;
     if (!transformers?.length) return;
 
-    return editor.registerCommand<ClipboardEvent>(
+    return editor.registerCommand(
       PASTE_COMMAND,
       (event) => {
+        // PASTE_COMMAND can also carry input/keyboard events with no clipboard.
+        if (!(event instanceof ClipboardEvent)) return false;
         const clipboard = event.clipboardData;
         if (!clipboard) return false;
 
