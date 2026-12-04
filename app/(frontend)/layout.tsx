@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { GrafanaFaro } from "@/components/grafana-faro";
 import {
   SITE_IMAGE,
   SITE_NAME,
@@ -56,6 +57,7 @@ export default function RootLayout({
         {children}
         <Analytics />
         <SpeedInsights />
+        <GrafanaFaro />
         <Script src="https://scripts.simpleanalyticscdn.com/latest.js" />
       </body>
     </html>
