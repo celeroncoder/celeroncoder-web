@@ -3,9 +3,8 @@
 import { useEffect } from "react";
 import { getWebInstrumentations, initializeFaro } from "@grafana/faro-web-sdk";
 
-// Same-origin path that next.config.ts rewrites to the Faro collector,
-// so ad blockers that block grafana.net don't drop page views.
-const COLLECTOR_PATH = "/_o";
+// Same-origin proxy to the Faro collector (app/o/route.ts).
+const COLLECTOR_PATH = "/o";
 
 let started = false;
 
