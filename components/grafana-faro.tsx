@@ -25,17 +25,21 @@ async function startFaro() {
 export function GrafanaFaro() {
   useEffect(() => {
     if (started || !process.env.NEXT_PUBLIC_FARO_URL) return;
-    started = true;
 
     const run = () => {
+      // Set here, not before scheduling, so a cancelled schedule (unmount,
+      // StrictMode's double effect) doesn't stop the next mount from starting it.
+      if (started) return;
+      started = true;
       startFaro().catch((error: unknown) => console.warn("Faro failed to start:", error));
     };
     // Safari has no requestIdleCallback.
     if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(run, { timeout: 3000 });
-    } else {
-      window.setTimeout(run, 1000);
+      const id = window.requestIdleCallback(run, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
     }
+    const id = window.setTimeout(run, 1000);
+    return () => window.clearTimeout(id);
   }, []);
 
   return null;
