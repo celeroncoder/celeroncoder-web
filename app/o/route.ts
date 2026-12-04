@@ -24,11 +24,18 @@ export async function POST(request: Request) {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   if (clientIp) headers.set("x-forwarded-for", clientIp);
 
-  const upstream = await fetch(collectorUrl, {
-    method: "POST",
-    headers,
-    body: await request.arrayBuffer(),
-  });
+  let upstream: Response;
+  try {
+    upstream = await fetch(collectorUrl, {
+      method: "POST",
+      headers,
+      body: await request.arrayBuffer(),
+      signal: AbortSignal.timeout(3000),
+    });
+  } catch {
+    // Collector slow or unreachable: give up instead of holding the function open.
+    return new Response(null, { status: 504 });
+  }
 
   const responseHeaders = new Headers();
   for (const name of RETURN_HEADERS) {

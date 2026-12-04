@@ -3,6 +3,7 @@ import hljs from "highlight.js";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import type { Metadata } from "next";
 import { getPayload } from "payload";
 import config from "@payload-config";
@@ -29,19 +30,27 @@ export async function generateStaticParams() {
   return docs.flatMap((post) => (post.slug ? [{ slug: post.slug }] : []));
 }
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [{ slug }, payload] = await Promise.all([params, getPayload({ config })]);
+// generateMetadata and the page need the same post; cache() makes it one query per render.
+const getPost = cache(async (slug: string) => {
+  const payload = await getPayload({ config });
   const {
     docs: [post],
   } = await payload.find({
     collection: "posts",
     where: { slug: { equals: slug } },
     limit: 1,
+    depth: 2,
   });
+  return post;
+});
+
+type Props = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPost(slug);
 
   if (!post) return { title: "Post not found", robots: { index: false, follow: false } };
 
@@ -93,19 +102,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BlogPostPage({ params }: Props) {
-  const [{ slug }, payload] = await Promise.all([params, getPayload({ config })]);
-  const {
-    docs: [post],
-  } = await payload.find({
-    collection: "posts",
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 2,
-  });
+  const { slug } = await params;
+  const post = await getPost(slug);
 
   if (!post) notFound();
 
   const heroImage = post.heroImage as MediaType | null;
+  // Prefer the pre-generated 1200x630 "hero" size over the original upload.
+  const heroFile = heroImage?.sizes?.hero?.url ? heroImage.sizes.hero : heroImage;
   const tags = (post.tags || []) as Tag[];
 
   // Build the table of contents and the matching anchor ids for headings.
@@ -169,14 +173,16 @@ export default async function BlogPostPage({ params }: Props) {
           {post.title}
         </RetroTitle>
 
-        {heroImage?.url && (
+        {heroImage && heroFile?.url && (
           <figure className="mb-5 border border-[#c8ccd1] bg-[#f8f9fa] p-1">
             <Image
-              src={heroImage.url}
-              alt={heroImage.alt}
-              width={1200}
-              height={630}
-              className="w-full border border-[#c8ccd1]"
+              src={heroFile.url}
+              alt={heroImage.alt ?? ""}
+              width={heroFile.width ?? 1200}
+              height={heroFile.height ?? 630}
+              preload
+              sizes="(max-width: 768px) 100vw, 704px"
+              className="h-auto w-full border border-[#c8ccd1]"
             />
           </figure>
         )}

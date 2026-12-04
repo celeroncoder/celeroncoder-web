@@ -1,20 +1,5 @@
-import { revalidatePath } from "next/cache";
 import type { CollectionConfig } from "payload";
-import type { Post } from "@/payload-types";
-
-// Rebuild the static pages that show this post.
-function revalidatePost(...posts: (Pick<Post, "slug"> | null | undefined)[]) {
-  try {
-    revalidatePath("/");
-    revalidatePath("/blog");
-    for (const post of posts) {
-      if (post?.slug) revalidatePath(`/blog/${post.slug}`);
-    }
-  } catch (error) {
-    // Outside a Next.js request (e.g. a Payload CLI script) there's nothing to revalidate.
-    console.warn("Skipped page revalidation:", error);
-  }
-}
+import { revalidatePosts } from "@/lib/revalidate";
 
 export const Posts: CollectionConfig = {
   slug: "posts",
@@ -117,10 +102,10 @@ export const Posts: CollectionConfig = {
     ],
     afterChange: [
       ({ doc, previousDoc }) => {
-        revalidatePost(doc, previousDoc);
+        revalidatePosts(doc, previousDoc);
         return doc;
       },
     ],
-    afterDelete: [({ doc }) => revalidatePost(doc)],
+    afterDelete: [({ doc }) => revalidatePosts(doc)],
   },
 };
