@@ -61,7 +61,8 @@ export function AsciiBackground() {
     let skipTo = 0;
     let raf = 0;
     let last = 0;
-    let idle = 0;
+    let idleId = 0;
+    let startTimer = 0;
     let resizeTimer = 0;
 
     const resize = () => {
@@ -121,16 +122,14 @@ export function AsciiBackground() {
     };
 
     const start = () => {
-      idle = 0;
       resize();
       draw(performance.now());
       play();
     };
     // Safari has no requestIdleCallback.
     const hasIdle = typeof window.requestIdleCallback === "function";
-    idle = hasIdle
-      ? window.requestIdleCallback(start, { timeout: 1000 })
-      : window.setTimeout(start, 200);
+    if (hasIdle) idleId = window.requestIdleCallback(start, { timeout: 1000 });
+    else startTimer = window.setTimeout(start, 200);
 
     const onResize = () => {
       window.clearTimeout(resizeTimer);
@@ -143,10 +142,8 @@ export function AsciiBackground() {
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      if (idle) {
-        if (hasIdle) window.cancelIdleCallback(idle);
-        else window.clearTimeout(idle);
-      }
+      if (hasIdle) window.cancelIdleCallback(idleId);
+      window.clearTimeout(startTimer);
       window.clearTimeout(resizeTimer);
       pause();
       window.removeEventListener("resize", onResize);
