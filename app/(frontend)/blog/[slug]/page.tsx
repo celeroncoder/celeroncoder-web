@@ -14,7 +14,20 @@ import { ContentsBox } from "@/components/contents-box";
 import { RetroPage, RetroTitle } from "@/components/retro-page";
 import { SITE_IMAGE, SITE_NAME, SITE_URL, TWITTER_HANDLE } from "@/lib/site-content";
 
-export const dynamic = "force-dynamic";
+// Static, rebuilt when the post changes (collections/Posts.ts) or hourly.
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const payload = await getPayload({ config });
+  const { docs } = await payload.find({
+    collection: "posts",
+    where: { slug: { exists: true } },
+    limit: 1000,
+    depth: 0,
+    select: { slug: true },
+  });
+  return docs.flatMap((post) => (post.slug ? [{ slug: post.slug }] : []));
+}
 
 type Props = {
   params: Promise<{ slug: string }>;
