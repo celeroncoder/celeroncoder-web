@@ -49,3 +49,7 @@ payload.db
 # pnpm local store cache
 .pnpm-store/
 pnpm-workspace.yaml
+
+# Uphill reports and its metric script dependencies
+.uphill/
+.agents/uphill/node_modules/

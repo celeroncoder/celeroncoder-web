@@ -22,8 +22,9 @@ export function slugify(text: string): string {
   );
 }
 
+/** The plain text of a Lexical node. Headings with none get no TOC entry, id, or outline level. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function nodeToText(node: any): string {
+export function nodeToText(node: any): string {
   if (!node) return "";
   if (typeof node.text === "string") return node.text;
   if (Array.isArray(node.children)) return node.children.map(nodeToText).join("");
@@ -61,4 +62,18 @@ export function extractHeadings(data: any): TocHeading[] {
   }
 
   return headings;
+}
+
+/**
+ * The heading level each heading should render at, so the page outline never skips a level: the
+ * post title is the h1, the shallowest heading in the content becomes h2, and each heading goes
+ * at most one level deeper than the one before it (an h3 straight after the title renders as h2).
+ */
+export function outlineLevels(headings: TocHeading[]): number[] {
+  const top = Math.min(...headings.map((h) => h.level));
+  let previous = 1;
+  return headings.map((h) => {
+    previous = Math.min(Math.max(h.level - top + 2, 2), previous + 1, 6);
+    return previous;
+  });
 }

@@ -40,3 +40,25 @@
     text-wrap: balance;
   }
 }
+
+/*
+ * Code highlighting (highlight.js token classes). GitHub's Primer light palette, picked so every
+ * token clears WCAG AA (4.5:1) on the code block's #f8f9fa background; highlight.js's own
+ * github.css keyword red is 4.33:1. Living here also saves the post page a second stylesheet.
+ */
+.hljs { color: #24292f; }
+.hljs-doctag, .hljs-keyword, .hljs-meta .hljs-keyword, .hljs-template-tag,
+.hljs-template-variable, .hljs-type, .hljs-variable.language_ { color: #cf222e; }
+.hljs-title, .hljs-title.class_, .hljs-title.class_.inherited__, .hljs-title.function_ { color: #8250df; }
+.hljs-attr, .hljs-attribute, .hljs-literal, .hljs-meta, .hljs-number, .hljs-operator,
+.hljs-variable, .hljs-selector-attr, .hljs-selector-class, .hljs-selector-id { color: #0550ae; }
+.hljs-regexp, .hljs-string, .hljs-meta .hljs-string { color: #0a3069; }
+.hljs-built_in, .hljs-symbol, .hljs-bullet { color: #953800; }
+.hljs-comment, .hljs-code, .hljs-formula { color: #57606a; }
+.hljs-name, .hljs-quote, .hljs-selector-tag, .hljs-selector-pseudo { color: #116329; }
+.hljs-subst { color: #24292f; }
+.hljs-section { color: #0550ae; font-weight: bold; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: bold; }
+.hljs-addition { color: #116329; background-color: #dafbe1; }
+.hljs-deletion { color: #82071e; background-color: #ffebe9; }
