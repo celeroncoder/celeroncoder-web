@@ -37,6 +37,8 @@ const chrome = await ChromeLauncher.launch({
 });
 
 try {
+  // Sequential on purpose: Lighthouse can't run concurrently on one Chrome, and parallel runs
+  // would compete for CPU and skew the performance timings.
   for (const formFactor of ["mobile", "desktop"] as const) {
     for (const page of pages) {
       const result = await lighthouse(
