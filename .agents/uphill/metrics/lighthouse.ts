@@ -14,7 +14,8 @@ import * as ChromeLauncher from "chrome-launcher";
 import lighthouse from "lighthouse";
 import desktopConfig from "lighthouse/core/config/desktop-config.js";
 
-const base = (process.env.UPHILL_URL ?? "https://www.celeroncoder.com").replace(/\/$/, "");
+// `||`, not `??`: CI can pass a defined but empty variable.
+const base = (process.env.UPHILL_URL || "https://www.celeroncoder.com").replace(/\/$/, "");
 
 /** Each page template: home, the post list, and two posts (one with code blocks). */
 const pages = ["/", "/blog", "/blog/trpc", "/blog/rest-apis-with-rust"];
@@ -47,19 +48,32 @@ try {
         formFactor === "desktop" ? desktopConfig : undefined,
       );
       const report = result?.lhr;
-      if (!report || report.runtimeError)
-        throw new Error(`${formFactor} ${page}: ${report?.runtimeError?.message ?? "no report"}`);
+      // A page Lighthouse can't load fails its categories; the other pages still count.
+      if (!report || report.runtimeError) {
+        const reason = quote(`Lighthouse error: ${report?.runtimeError?.message ?? "no report"}`);
+        for (const category of categories)
+          lines.push(`${formFactor}: ${category}-score ${quote(page)} fail note ${reason}`);
+        continue;
+      }
 
       for (const category of categories) {
         const entry = report.categories[category]!;
         const failing: string[] = [];
+        let errored = false;
 
         for (const reference of entry.auditRefs) {
           if (reference.weight === 0 || ignored.has(reference.id)) continue;
           const audit = report.audits[reference.id]!;
-          if (audit.scoreDisplayMode === "error")
-            throw new Error(`${formFactor} ${page} ${reference.id}: ${audit.errorMessage}`);
           const item = quote(`${page} ${reference.id}`);
+          // An audit that errored (e.g. no LCP element) fails, with its error as the note.
+          if (audit.scoreDisplayMode === "error") {
+            errored = true;
+            failing.push(reference.id);
+            lines.push(
+              `${formFactor}: ${category}-audits ${item} fail note ${quote(`error: ${audit.errorMessage ?? "unknown"}`)}`,
+            );
+            continue;
+          }
           if (audit.score === null) {
             lines.push(`${formFactor}: ${category}-audits ${item} skip`);
             continue;
@@ -97,7 +111,7 @@ try {
         // Perfect is the goal: anything under 100 fails, with the audits that cost points.
         const below = failing.length ? `; below 1: ${failing.join(", ")}` : "";
         lines.push(
-          score === 100
+          score === 100 && !errored
             ? `${formFactor}: ${category}-score ${quote(page)} pass`
             : `${formFactor}: ${category}-score ${quote(page)} fail note ${quote(`score ${score}${below}`)}`,
         );

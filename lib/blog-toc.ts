@@ -22,8 +22,9 @@ export function slugify(text: string): string {
   );
 }
 
+/** The plain text of a Lexical node. Headings with none get no TOC entry, id, or outline level. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function nodeToText(node: any): string {
+export function nodeToText(node: any): string {
   if (!node) return "";
   if (typeof node.text === "string") return node.text;
   if (Array.isArray(node.children)) return node.children.map(nodeToText).join("");

@@ -1,10 +1,12 @@
 import type { TocHeading } from "@/lib/blog-toc";
 
-/** Numbered "Contents" box at the top of a post, encyclopedia style. */
-export function ContentsBox({ headings }: { headings: TocHeading[] }) {
+/**
+ * Numbered "Contents" box at the top of a post, encyclopedia style. `levels` are the levels the
+ * headings render at (outlineLevels), which never skip, so the numbering has no gaps.
+ */
+export function ContentsBox({ headings, levels }: { headings: TocHeading[]; levels: number[] }) {
   if (headings.length < 2) return null;
 
-  const top = Math.min(...headings.map((h) => h.level));
   const counters: number[] = [];
 
   return (
@@ -14,8 +16,8 @@ export function ContentsBox({ headings }: { headings: TocHeading[] }) {
     >
       <p className="mb-1 text-center font-bold">Contents</p>
       <ol className="space-y-0.5">
-        {headings.map((h) => {
-          const depth = h.level - top;
+        {headings.map((h, i) => {
+          const depth = (levels[i] ?? 2) - 2;
           counters.length = depth + 1;
           counters[depth] = (counters[depth] ?? 0) + 1;
           const number = counters.map((n) => n ?? 1).join(".");

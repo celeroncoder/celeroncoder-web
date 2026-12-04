@@ -9,7 +9,7 @@ import config from "@payload-config";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import type { JSXConvertersFunction } from "@payloadcms/richtext-lexical/react";
 import type { Media as MediaType, Tag } from "@/payload-types";
-import { extractHeadings, outlineLevels } from "@/lib/blog-toc";
+import { extractHeadings, nodeToText, outlineLevels } from "@/lib/blog-toc";
 import { ContentsBox } from "@/components/contents-box";
 import { RetroPage, RetroTitle } from "@/components/retro-page";
 import { SITE_IMAGE, SITE_NAME, SITE_URL, TWITTER_HANDLE } from "@/lib/site-content";
@@ -121,6 +121,11 @@ export default async function BlogPostPage({ params }: Props) {
       ...defaultConverters,
       heading: ({ node, nodesToJSX }) => {
         const children = nodesToJSX({ nodes: node.children });
+        // extractHeadings skips empty headings, so they must not take an index here either.
+        if (!nodeToText(node).trim()) {
+          const Empty = node.tag as "h2";
+          return <Empty>{children}</Empty>;
+        }
         const index = headingIndex++;
         const Tag = (levels[index] ? `h${levels[index]}` : node.tag) as "h2";
         const id = headings[index]?.id;
@@ -188,7 +193,7 @@ export default async function BlogPostPage({ params }: Props) {
           </figure>
         )}
 
-        <ContentsBox headings={headings} />
+        <ContentsBox headings={headings} levels={levels} />
 
         <div className="prose max-w-none font-serif text-[17px] text-black prose-headings:font-serif prose-headings:font-normal prose-headings:text-black prose-h2:border-b prose-h2:border-[#a2a9b1] prose-h2:pb-1 prose-h2:text-[1.6rem] prose-h3:text-[1.25rem] prose-h3:font-bold prose-a:font-normal prose-a:text-[#0000ee] [&_a:visited]:text-[#551a8b] prose-strong:text-black prose-blockquote:border-[#a2a9b1] prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-[#202122] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none [&_:not(pre)>code]:border [&_:not(pre)>code]:border-[#eaecf0] [&_:not(pre)>code]:bg-[#f8f9fa] [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:text-[0.85em]">
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
