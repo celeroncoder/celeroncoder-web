@@ -1,0 +1,36 @@
+# Lighthouse on the deployed site, on mobile and desktop as separate subjects. One run of the
+# script audits every page and feeds all four categories. UPHILL_URL picks the deployment (a
+# Vercel preview while climbing); the default is production. Install with
+# `bun install --cwd .agents/uphill`.
+run: bun .agents/uphill/metrics/lighthouse.ts
+# 2 form factors x 4 pages of Lighthouse runs.
+timeout: 15m
+
+performance:
+  # The target is Lighthouse's own maximum: 100 on every page, on both form factors.
+  performance-score:
+    description: Score 100 on Lighthouse performance on every page, on mobile and desktop.
+  # Green (0.9+) on each weighted audit: FCP, LCP, TBT, CLS, Speed Index.
+  performance-audits:
+    description: Keep every weighted performance audit green.
+
+accessibility:
+  accessibility-score:
+    description: Score 100 on Lighthouse accessibility on every page, on mobile and desktop.
+  accessibility-audits:
+    description: Pass every accessibility audit.
+
+best-practices:
+  title: Best Practices
+  best-practices-score:
+    description: Score 100 on Lighthouse best practices on every page, on mobile and desktop.
+  best-practices-audits:
+    description: Pass every best-practices audit.
+
+seo:
+  title: SEO
+  # meta-description is left out: the site deliberately has no site-wide description.
+  seo-score:
+    description: Score 100 on Lighthouse SEO on every page, on mobile and desktop.
+  seo-audits:
+    description: Pass every SEO audit.

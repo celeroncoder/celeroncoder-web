@@ -62,3 +62,17 @@ export function extractHeadings(data: any): TocHeading[] {
 
   return headings;
 }
+
+/**
+ * The heading level each heading should render at, so the page outline never skips a level: the
+ * post title is the h1, the shallowest heading in the content becomes h2, and each heading goes
+ * at most one level deeper than the one before it (an h3 straight after the title renders as h2).
+ */
+export function outlineLevels(headings: TocHeading[]): number[] {
+  const top = Math.min(...headings.map((h) => h.level));
+  let previous = 1;
+  return headings.map((h) => {
+    previous = Math.min(Math.max(h.level - top + 2, 2), previous + 1, 6);
+    return previous;
+  });
+}

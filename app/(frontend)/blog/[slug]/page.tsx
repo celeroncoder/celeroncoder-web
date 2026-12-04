@@ -1,4 +1,3 @@
-import "highlight.js/styles/github.css";
 import hljs from "highlight.js";
 import Link from "next/link";
 import Image from "next/image";
@@ -10,7 +9,7 @@ import config from "@payload-config";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import type { JSXConvertersFunction } from "@payloadcms/richtext-lexical/react";
 import type { Media as MediaType, Tag } from "@/payload-types";
-import { extractHeadings } from "@/lib/blog-toc";
+import { extractHeadings, outlineLevels } from "@/lib/blog-toc";
 import { ContentsBox } from "@/components/contents-box";
 import { RetroPage, RetroTitle } from "@/components/retro-page";
 import { SITE_IMAGE, SITE_NAME, SITE_URL, TWITTER_HANDLE } from "@/lib/site-content";
@@ -114,6 +113,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   // Build the table of contents and the matching anchor ids for headings.
   const headings = extractHeadings(post.content);
+  const levels = outlineLevels(headings);
 
   const jsxConverters: JSXConvertersFunction = ({ defaultConverters }) => {
     let headingIndex = 0;
@@ -121,8 +121,9 @@ export default async function BlogPostPage({ params }: Props) {
       ...defaultConverters,
       heading: ({ node, nodesToJSX }) => {
         const children = nodesToJSX({ nodes: node.children });
-        const Tag = node.tag as "h2";
-        const id = headings[headingIndex++]?.id;
+        const index = headingIndex++;
+        const Tag = (levels[index] ? `h${levels[index]}` : node.tag) as "h2";
+        const id = headings[index]?.id;
         // scroll-mt offsets the sticky-header gap when jumping to an anchor.
         return (
           <Tag id={id} className="scroll-mt-24">
