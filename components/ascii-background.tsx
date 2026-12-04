@@ -34,13 +34,17 @@ function field(x: number, y: number, t: number) {
 
 // Fades the field almost out behind the centered text column (max-w-3xl,
 // 768px) so the content stays readable, and back to full strength outside it.
+// Cells fully inside the 6% band (|x - center| < 400px) are skipped when drawing:
+// at 6% x 40% opacity they're invisible, and it's ~40% of a desktop viewport.
+const COLUMN_HALF_WIDTH = 400;
 const COLUMN_MASK =
   "linear-gradient(to right, #000 calc(50% - 470px), rgb(0 0 0 / 0.06) calc(50% - 400px), rgb(0 0 0 / 0.06) calc(50% + 400px), #000 calc(50% + 470px))";
 
 /**
  * Full-page canvas of dithered ASCII noise, black on white. Purely decorative:
- * hidden from assistive tech, frozen on one frame for reduced motion, and
- * paused while the tab is hidden.
+ * hidden from assistive tech, frozen on one frame for reduced motion, paused
+ * while the tab is hidden, and started only once the page is idle so it never
+ * competes with first paint.
  */
 export function AsciiBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -53,8 +57,12 @@ export function AsciiBackground() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let cols = 0;
     let rows = 0;
+    let skipFrom = 0;
+    let skipTo = 0;
     let raf = 0;
     let last = 0;
+    let idle = 0;
+    let resizeTimer = 0;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -68,6 +76,9 @@ export function AsciiBackground() {
       ctx.fillStyle = "#000";
       cols = Math.ceil(w / CELL_W);
       rows = Math.ceil(h / CELL_H);
+      // Whole columns inside the masked-out text band.
+      skipFrom = Math.ceil((w / 2 - COLUMN_HALF_WIDTH) / CELL_W);
+      skipTo = Math.floor((w / 2 + COLUMN_HALF_WIDTH) / CELL_W) - 1;
     };
 
     const draw = (ms: number) => {
@@ -78,6 +89,10 @@ export function AsciiBackground() {
       const steps = RAMP.length - 1;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
+          if (x >= skipFrom && x <= skipTo) {
+            x = skipTo;
+            continue;
+          }
           const v = field(x * 0.045, y * 0.07, t);
           const level = Math.min(steps, Math.floor(v * steps + BAYER[(y & 3) * 4 + (x & 3)]));
           if (level === 0) continue;
@@ -92,23 +107,50 @@ export function AsciiBackground() {
 
     const loop = (ms: number) => {
       raf = requestAnimationFrame(loop);
-      if (document.hidden || ms - last < 1000 / FPS) return;
+      if (ms - last < 1000 / FPS) return;
       last = ms;
       draw(ms);
     };
 
-    resize();
-    draw(0);
-    if (!reduce) raf = requestAnimationFrame(loop);
+    const play = () => {
+      if (!reduce && !raf && !document.hidden) raf = requestAnimationFrame(loop);
+    };
+    const pause = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
 
-    const onResize = () => {
+    const start = () => {
+      idle = 0;
       resize();
       draw(performance.now());
+      play();
     };
+    // Safari has no requestIdleCallback.
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    idle = hasIdle
+      ? window.requestIdleCallback(start, { timeout: 1000 })
+      : window.setTimeout(start, 200);
+
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resize();
+        draw(performance.now());
+      }, 150);
+    };
+    const onVisibility = () => (document.hidden ? pause() : play());
     window.addEventListener("resize", onResize);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      cancelAnimationFrame(raf);
+      if (idle) {
+        if (hasIdle) window.cancelIdleCallback(idle);
+        else window.clearTimeout(idle);
+      }
+      window.clearTimeout(resizeTimer);
+      pause();
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 

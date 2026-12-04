@@ -15,9 +15,11 @@ export async function PostIndex() {
   const payload = await getPayload({ config });
   const { docs: posts } = await payload.find({
     collection: "posts",
+    where: { slug: { exists: true } },
     sort: "-publishedAt",
-    limit: 100,
+    pagination: false,
     depth: 0,
+    select: { slug: true, title: true, publishedAt: true },
   });
 
   if (posts.length === 0) return <p>No posts yet.</p>;

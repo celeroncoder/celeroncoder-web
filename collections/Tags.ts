@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { revalidateAllPages } from "@/lib/revalidate";
 
 export const Tags: CollectionConfig = {
   slug: "tags",
@@ -34,5 +35,12 @@ export const Tags: CollectionConfig = {
         return data;
       },
     ],
+    afterChange: [
+      ({ doc }) => {
+        revalidateAllPages();
+        return doc;
+      },
+    ],
+    afterDelete: [() => revalidateAllPages()],
   },
 };

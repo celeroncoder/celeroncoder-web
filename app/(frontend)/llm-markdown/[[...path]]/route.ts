@@ -13,7 +13,8 @@ import {
 } from "@/lib/markdown-pages";
 import { SITE_URL } from "@/lib/site-content";
 
-export const dynamic = "force-dynamic";
+// Static like the HTML pages: rebuilt when a post changes (lib/revalidate.ts) or hourly.
+export const revalidate = 3600;
 
 const POSTS_WITH_SLUG = {
   and: [
@@ -21,6 +22,22 @@ const POSTS_WITH_SLUG = {
     { slug: { not_equals: "" } },
   ],
 } satisfies Where;
+
+export async function generateStaticParams() {
+  const payload = await getPayload({ config });
+  const { docs } = await payload.find({
+    collection: "posts",
+    where: POSTS_WITH_SLUG,
+    pagination: false,
+    depth: 0,
+    select: { slug: true },
+  });
+  return [
+    { path: [] },
+    { path: ["blog"] },
+    ...docs.map((post) => ({ path: ["blog", post.slug] })),
+  ];
+}
 
 type RouteContext = {
   params: Promise<{ path?: string[] }>;
@@ -130,11 +147,8 @@ export async function GET(_request: Request, { params }: RouteContext) {
       `${post.slug}.md`,
     );
   } catch (error) {
+    // Rethrow so Next.js keeps serving the last good version instead of caching an error page.
     console.error("Failed to render Markdown page", error);
-    return markdownResponse(
-      "# 500\n\nThe Markdown version of this page is temporarily unavailable.",
-      "500.md",
-      500,
-    );
+    throw error;
   }
 }

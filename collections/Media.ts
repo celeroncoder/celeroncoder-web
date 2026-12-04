@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { revalidateAllPages } from "@/lib/revalidate";
 
 export const Media: CollectionConfig = {
   slug: "media",
@@ -38,6 +39,13 @@ export const Media: CollectionConfig = {
         return data;
       },
     ],
+    afterChange: [
+      ({ doc }) => {
+        revalidateAllPages();
+        return doc;
+      },
+    ],
+    afterDelete: [() => revalidateAllPages()],
   },
   fields: [
     {
