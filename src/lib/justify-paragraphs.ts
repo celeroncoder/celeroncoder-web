@@ -196,14 +196,16 @@ function setParagraph({ element, pristine, segments }: Paragraph, width: number,
   element.replaceChildren(...Array.from(copy.childNodes));
 }
 
-/**
- * Justifies the paragraphs directly inside `container` with fast-justify (Knuth-Plass line
- * breaking, as in TeX), and sets them again whenever the column width changes. A paragraph that
- * fails keeps its original markup and the CSS `text-align: justify` it was served with.
- */
-export function justifyParagraphs(container: HTMLElement) {
+/** Puts back the paragraph's original markup, which CSS justifies and wraps. */
+function restoreParagraph({ element, pristine }: Paragraph) {
+  element.style.whiteSpace = "";
+  element.replaceChildren(...Array.from(pristine.cloneNode(true).childNodes));
+}
+
+/** Reads every paragraph that holds only inline text; the rest keep CSS justify. */
+function readParagraphs(elements: HTMLElement[]) {
   const paragraphs: Paragraph[] = [];
-  for (const element of Array.from(container.querySelectorAll<HTMLElement>(":scope > p"))) {
+  for (const element of elements) {
     try {
       const paragraph = readParagraph(element);
       if (paragraph) paragraphs.push(paragraph);
@@ -211,17 +213,43 @@ export function justifyParagraphs(container: HTMLElement) {
       // Keep CSS justify for this paragraph.
     }
   }
+  return paragraphs;
+}
+
+/**
+ * Justifies the paragraphs directly inside `container` with fast-justify (Knuth-Plass line
+ * breaking, as in TeX), and sets them again whenever the column width changes. When the text size
+ * changes (text-only zoom, a minimum font size), it measures the words again first. A paragraph
+ * that fails keeps its original markup and the CSS `text-align: justify` it was served with.
+ */
+export function justifyParagraphs(container: HTMLElement) {
+  let paragraphs = readParagraphs(Array.from(container.querySelectorAll<HTMLElement>(":scope > p")));
   if (!paragraphs.length) return;
 
+  const textSize = () => getComputedStyle(container).fontSize;
+  let lastTextSize = textSize();
   let lastWidth = 0;
   let hyphenate: Hyphenate | undefined;
   let patterns: "loading" | "settled" | undefined;
+
   const layout = () => {
+    if (textSize() !== lastTextSize) {
+      lastTextSize = textSize();
+      lastWidth = 0;
+      for (const paragraph of paragraphs) restoreParagraph(paragraph);
+      paragraphs = readParagraphs(paragraphs.map((paragraph) => paragraph.element));
+    }
+    if (!paragraphs.length) return;
     const width = paragraphs[0].element.getBoundingClientRect().width;
     if (width <= 0 || width === lastWidth) return;
     const isNarrow = width < HYPHENATE_BELOW;
     if (isNarrow && patterns !== "settled") {
-      // Set the paragraphs once the patterns arrive, or without them if they don't.
+      // Leave CSS to wrap the paragraphs until the patterns arrive, then set them with the
+      // patterns, or without them if they don't load.
+      if (lastWidth) {
+        lastWidth = 0;
+        for (const paragraph of paragraphs) restoreParagraph(paragraph);
+      }
       if (!patterns) {
         patterns = "loading";
         import("fast-justify/english")
@@ -239,8 +267,7 @@ export function justifyParagraphs(container: HTMLElement) {
       try {
         setParagraph(paragraph, width, isNarrow ? hyphenate : undefined);
       } catch {
-        paragraph.element.style.whiteSpace = "";
-        paragraph.element.replaceChildren(...Array.from(paragraph.pristine.cloneNode(true).childNodes));
+        restoreParagraph(paragraph);
       }
     }
   };
