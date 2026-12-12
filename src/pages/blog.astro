@@ -1,0 +1,13 @@
+---
+import PostIndex from "@/components/post-index.astro";
+import RetroPage from "@/components/retro-page.astro";
+import RetroTitle from "@/components/retro-title.astro";
+import { SITE_NAME } from "@/lib/site-content";
+
+const title = `Blog | ${SITE_NAME}`;
+---
+
+<RetroPage title={title} socialTitle={title} canonical="/blog" markdown="/blog.md" route="/blog">
+  <RetroTitle>All posts<Fragment slot="subtitle">Everything written here, newest first.</Fragment></RetroTitle>
+  <PostIndex />
+</RetroPage>

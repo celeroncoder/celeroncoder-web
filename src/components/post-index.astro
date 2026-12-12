@@ -1,0 +1,26 @@
+---
+import { getPosts } from "@/lib/posts";
+
+// Every post as a plain bulleted list of links, newest first.
+const posts = await getPosts();
+
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString("en-GB", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+---
+
+{
+  posts.length === 0 ? (
+    <p>No posts yet.</p>
+  ) : (
+    <ul class="list-disc space-y-1.5 pl-6">
+      {posts.map((post) => (
+        <li><a href={`/blog/${post.slug}`}>{post.title}</a> <span class="whitespace-nowrap text-sm text-[#54595d]">({formatDate(post.date)})</span></li>
+      ))}
+    </ul>
+  )
+}

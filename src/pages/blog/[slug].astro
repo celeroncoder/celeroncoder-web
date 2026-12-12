@@ -1,0 +1,81 @@
+---
+import type { GetStaticPaths } from "astro";
+import ContentsBox from "@/components/contents-box.astro";
+import RetroPage from "@/components/retro-page.astro";
+import RetroTitle from "@/components/retro-title.astro";
+import { getPosts, type Post } from "@/lib/posts";
+import { renderPost } from "@/lib/render-post";
+import { SITE_NAME } from "@/lib/site-content";
+
+export const getStaticPaths = (async () =>
+  (await getPosts()).map((post) => ({ params: { slug: post.slug }, props: { post } }))) satisfies GetStaticPaths;
+
+type Props = { post: Post };
+
+const { post } = Astro.props;
+const { html, headings, levels } = renderPost(post.body);
+const heroImage = post.heroImage;
+
+const title = post.seoTitle || post.title;
+const description = post.description || post.excerpt;
+const image = heroImage && {
+  url: heroImage.src,
+  alt: heroImage.alt || title,
+  ...(heroImage.width && heroImage.height ? { width: heroImage.width, height: heroImage.height } : {}),
+};
+
+const published = new Date(post.date).toLocaleDateString("en-GB", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const readTime = post.readTime && (/^\d+$/.test(post.readTime) ? `${post.readTime} min read` : post.readTime);
+---
+
+<RetroPage
+  title={`${title} | ${SITE_NAME}`}
+  description={description}
+  socialTitle={title}
+  canonical={`/blog/${post.slug}`}
+  markdown={`/blog/${post.slug}.md`}
+  type="article"
+  route="/blog/[slug]"
+  image={image}
+  article={{ publishedTime: post.date, modifiedTime: post.updated }}
+>
+  <article>
+    <RetroTitle>{post.title}<span slot="subtitle">{published}{readTime && <> &middot; {readTime}</>}</span></RetroTitle>
+
+    {
+      heroImage && (
+        <figure class="mb-5 border border-[#c8ccd1] bg-[#f8f9fa] p-1">
+          <img
+            src={heroImage.src}
+            alt={heroImage.alt}
+            width={heroImage.width ?? 1200}
+            height={heroImage.height ?? 630}
+            fetchpriority="high"
+            class="h-auto w-full border border-[#c8ccd1]"
+          />
+        </figure>
+      )
+    }
+
+    <ContentsBox headings={headings} levels={levels} />
+
+    <div
+      class="prose max-w-none font-serif text-[17px] text-black prose-headings:font-serif prose-headings:font-normal prose-headings:text-black prose-h2:border-b prose-h2:border-[#a2a9b1] prose-h2:pb-1 prose-h2:text-[1.6rem] prose-h3:text-[1.25rem] prose-h3:font-bold prose-a:font-normal prose-a:text-[#0000ee] [&_a:visited]:text-[#551a8b] prose-strong:text-black prose-blockquote:border-[#a2a9b1] prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-[#202122] [&_blockquote_p]:before:content-none [&_blockquote_p]:after:content-none prose-code:font-normal prose-code:before:content-none prose-code:after:content-none [&_:not(pre)>code]:border [&_:not(pre)>code]:border-[#eaecf0] [&_:not(pre)>code]:bg-[#f8f9fa] [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:text-[0.85em]"
+      set:html={html}
+    />
+
+    {
+      post.tags.length > 0 && (
+        <div class="mt-10 border border-[#a2a9b1] bg-[#f8f9fa] px-3 py-2 text-sm">
+          Categories: {post.tags.join(" | ")}
+        </div>
+      )
+    }
+
+    <p class="mt-6 text-sm">&larr; <a href="/blog">Back to all posts</a></p>
+  </article>
+</RetroPage>

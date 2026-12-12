@@ -1,10 +1,33 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/blog/winston-transports",
       "destination": "/blog/winston-logger-custom-transports",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    { "source": "/.md", "destination": "/index.md" },
+    { "source": "/llm-markdown", "destination": "/index.md" },
+    { "source": "/llm-markdown/index", "destination": "/index.md" },
+    { "source": "/llm-markdown/:path+", "destination": "/:path+.md" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)\\.md",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    },
+    {
+      "source": "/rss.xml",
+      "headers": [{ "key": "Content-Type", "value": "application/rss+xml; charset=utf-8" }]
     }
   ]
 }

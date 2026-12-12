@@ -1,0 +1,27 @@
+---
+// Vercel Web Analytics and Speed Insights. The packages' own Astro components send Astro.url as the
+// path, which ends in .html with build.format "file", so this sends the browser's real path and
+// the page's route (e.g. /blog/[slug]) itself.
+type Props = { route?: string };
+
+const { route } = Astro.props;
+---
+
+<vercel-insights data-route={route}></vercel-insights>
+
+<script>
+  import { inject, pageview } from "@vercel/analytics";
+  import { injectSpeedInsights } from "@vercel/speed-insights";
+
+  customElements.define(
+    "vercel-insights",
+    class extends HTMLElement {
+      connectedCallback() {
+        const route = this.dataset.route ?? null;
+        inject({ framework: "astro", disableAutoTrack: true });
+        pageview({ route, path: location.pathname });
+        injectSpeedInsights({ framework: "astro", route });
+      }
+    },
+  );
+</script>
