@@ -1,4 +1,4 @@
-import type { Post, Tag } from "@/payload-types";
+import type { Post } from "@/lib/posts";
 import {
   profile,
   socialLinks,
@@ -46,7 +46,7 @@ function postHtmlUrl(origin: string, slug: string): string {
 export function renderHomeMarkdown(posts: Post[], origin: string): string {
   const postItems = posts.map(
     (post) =>
-      `- ${markdownLink(post.title, postMarkdownUrl(origin, post.slug))} (${formatDate(post.publishedAt)})`,
+      `- ${markdownLink(post.title, postMarkdownUrl(origin, post.slug))} (${formatDate(post.date)})`,
   );
 
   const contactLinks = [
@@ -66,7 +66,7 @@ export function renderHomeMarkdown(posts: Post[], origin: string): string {
 
 export function renderBlogIndexMarkdown(posts: Post[], origin: string): string {
   const entries = posts.map((post) => {
-    const details = [`Published: ${formatDate(post.publishedAt)}`];
+    const details = [`Published: ${formatDate(post.date)}`];
     if (post.readTime) details.push(`Read time: ${post.readTime}`);
 
     return [
@@ -85,23 +85,17 @@ export function renderBlogIndexMarkdown(posts: Post[], origin: string): string {
   ].join("\n\n");
 }
 
-export function renderBlogPostMarkdown(
-  post: Post,
-  body: string,
-  origin: string,
-): string {
-  const heroImage =
-    post.heroImage && typeof post.heroImage === "object"
-      ? post.heroImage
-      : null;
-  const tags = (post.tags ?? []).filter(
-    (tag): tag is Tag => typeof tag === "object",
-  );
-  const details = [`Published: ${formatDate(post.publishedAt)}`];
+/** Point root-relative link and image targets (e.g. /posts/<slug>/x.png) at the site. */
+function absolutizeTargets(markdown: string, origin: string): string {
+  return markdown.replace(/\]\(\/(?!\/)/g, `](${origin}/`);
+}
+
+export function renderBlogPostMarkdown(post: Post, origin: string): string {
+  const details = [`Published: ${formatDate(post.date)}`];
 
   if (post.readTime) details.push(`Read time: ${post.readTime}`);
-  if (tags.length > 0) {
-    details.push(`Tags: ${tags.map((tag) => tag.name).join(", ")}`);
+  if (post.tags.length > 0) {
+    details.push(`Tags: ${post.tags.join(", ")}`);
   }
 
   const sections = [
@@ -111,13 +105,13 @@ export function renderBlogPostMarkdown(
     `Canonical HTML: ${postHtmlUrl(origin, post.slug)}`,
   ];
 
-  if (heroImage?.url) {
+  if (post.heroImage) {
     sections.push(
-      `![${escapeLinkLabel(heroImage.alt || post.title)}](${absoluteUrl(origin, heroImage.url).replace(/\)/g, "%29")})`,
+      `![${escapeLinkLabel(post.heroImage.alt || post.title)}](${absoluteUrl(origin, post.heroImage.src).replace(/\)/g, "%29")})`,
     );
   }
 
-  if (body.trim()) sections.push(body.trim());
+  if (post.body) sections.push(absolutizeTargets(post.body, origin));
 
   sections.push(
     markdownLink("All posts", absoluteUrl(origin, "/blog.md")),

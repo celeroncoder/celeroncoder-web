@@ -1,6 +1,5 @@
 // Same-origin Faro collector proxy (ad blockers block grafana.net).
-// Forwards only the headers Faro needs, so site cookies (e.g. the Payload
-// session) never reach the collector.
+// Forwards only the headers Faro needs, so site cookies never reach the collector.
 const FORWARD_HEADERS = [
   "content-type",
   "content-encoding",

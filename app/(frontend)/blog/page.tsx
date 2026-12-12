@@ -1,6 +1,3 @@
-// Static, rebuilt when a post changes (collections/Posts.ts) or hourly.
-export const revalidate = 3600;
-
 import type { Metadata } from "next";
 import { PostIndex } from "@/components/post-index";
 import { RetroPage, RetroTitle } from "@/components/retro-page";
