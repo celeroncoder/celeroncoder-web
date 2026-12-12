@@ -1,0 +1,10 @@
+---
+import RetroPage from "@/components/retro-page.astro";
+import RetroTitle from "@/components/retro-title.astro";
+import { SITE_NAME } from "@/lib/site-content";
+---
+
+<RetroPage title={`Page not found | ${SITE_NAME}`} noindex>
+  <RetroTitle>Page not found<Fragment slot="subtitle">Error 404</Fragment></RetroTitle>
+  <p>There is currently no page at this address. Try the <a href="/">home page</a> or the <a href="/blog">list of all posts</a>.</p>
+</RetroPage>

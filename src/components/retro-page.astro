@@ -1,0 +1,30 @@
+---
+// Early-web page shell: a centered text column over the ASCII noise background (which fades out
+// behind it), with a bracketed link bar on top. Takes BaseLayout's head props.
+import type { ComponentProps } from "astro/types";
+import AsciiBackground from "@/components/ascii-background.astro";
+import BaseLayout from "@/layouts/base-layout.astro";
+import { profile, socialLinks } from "@/lib/site-content";
+
+type Props = ComponentProps<typeof BaseLayout>;
+
+const navLinks = socialLinks.filter((link) => link.name === "GitHub" || link.name === "Twitter");
+const year = new Date().getFullYear();
+---
+
+<BaseLayout {...Astro.props}>
+  <AsciiBackground />
+  <div class="mx-auto max-w-3xl px-5 py-8 sm:px-10 sm:py-12">
+    <nav class="mb-6 text-sm leading-relaxed">
+      [ {navLinks.map((link, i) => (
+        <span>{i > 0 && " | "}<a href={link.url} target="_blank" rel="noopener noreferrer">{link.name}</a></span>
+      ))} ]
+    </nav>
+
+    <main><slot /></main>
+
+    <footer class="mt-12 border-t border-[#a2a9b1] pt-3 text-xs leading-relaxed text-[#54595d]">
+      <p>&copy; {year} {profile.name}. Best viewed in any browser at 800&times;600.</p>
+    </footer>
+  </div>
+</BaseLayout>

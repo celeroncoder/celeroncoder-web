@@ -1,0 +1,11 @@
+---
+import PostIndex from "@/components/post-index.astro";
+import RetroPage from "@/components/retro-page.astro";
+import RetroTitle from "@/components/retro-title.astro";
+import { profile, SITE_NAME } from "@/lib/site-content";
+---
+
+<RetroPage title={SITE_NAME} canonical="/" markdown="/.md" route="/">
+  <RetroTitle>{profile.name}</RetroTitle>
+  <PostIndex />
+</RetroPage>

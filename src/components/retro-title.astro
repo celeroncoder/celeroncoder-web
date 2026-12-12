@@ -1,0 +1,8 @@
+---
+// Page title with the thin rule underneath, encyclopedia style. The optional subtitle goes in the "subtitle" slot.
+---
+
+<header class="mb-5">
+  <h1 class="border-b border-[#a2a9b1] pb-1 font-serif text-[2rem] font-normal leading-tight"><slot /></h1>
+  {Astro.slots.has("subtitle") && <p class="mt-1 text-sm text-[#54595d]"><slot name="subtitle" /></p>}
+</header>
