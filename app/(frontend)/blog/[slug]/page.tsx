@@ -6,7 +6,13 @@ import { ContentsBox } from "@/components/contents-box";
 import { RetroPage, RetroTitle } from "@/components/retro-page";
 import { getPost, getPosts } from "@/lib/posts";
 import { renderPost } from "@/lib/render-post";
-import { SITE_IMAGE, SITE_NAME, SITE_URL, TWITTER_HANDLE } from "@/lib/site-content";
+import {
+  FEED_ALTERNATE,
+  SITE_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+  TWITTER_HANDLE,
+} from "@/lib/site-content";
 
 // Every post is prerendered from content/posts; any other slug is a 404.
 export const dynamicParams = false;
@@ -64,6 +70,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: url,
       types: {
         "text/markdown": `/blog/${slug}.md`,
+        ...FEED_ALTERNATE,
       },
     },
   };

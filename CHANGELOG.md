@@ -47,6 +47,12 @@ All notable changes to this project are documented here. The format is based on
 
 ### Added
 
+- **Site files**: `/robots.txt` (allow all, points to the sitemap), `/favicon.ico` and
+  `/apple-touch-icon.png` (rasterized from `public/icon.svg`) are static files in `public/`.
+  `/sitemap.xml`, `/rss.xml` (with a `<link rel="alternate">` on every page) and `/llms.txt`
+  (linking each post's `.md` mirror) are prerendered from `content/posts` at build time; drafts
+  are left out. `vercel.json` permanently redirects the old `/blog/winston-transports` URL to
+  `/blog/winston-logger-custom-transports`.
 - **Markdown page mirrors**: public pages now expose `text/markdown` versions
   at `/.md`, `/index.md`, `/blog.md`, and `/blog/<slug>.md`. Blog posts are
   converted directly from Payload Lexical content, and HTML pages advertise

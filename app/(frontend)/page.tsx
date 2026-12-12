@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PostIndex } from "@/components/post-index";
 import { RetroPage, RetroTitle } from "@/components/retro-page";
 import {
+  FEED_ALTERNATE,
   profile,
   SITE_IMAGE,
   SITE_NAME,
@@ -29,6 +30,7 @@ export const metadata: Metadata = {
     canonical: "/",
     types: {
       "text/markdown": "/.md",
+      ...FEED_ALTERNATE,
     },
   },
 };
