@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- **Justified post paragraphs**: body paragraphs on blog posts are set with
+  [fast-justify](https://github.com/aidenybai/fast-justify) (Knuth-Plass line breaking, without
+  added hyphenation) by a module script on post pages only, and set again when the column width or
+  text size changes. They are served with plain CSS `text-align: justify`, which stays if the script
+  doesn't run or fails, or the paragraph holds an image. Links, bold and inline code stay single
+  elements across line breaks, so screen readers announce a link once.
+
 ### Changed
 
 - **Astro instead of Next.js**: the site is a static Astro 7 build (`dist/`) with the same URLs,
