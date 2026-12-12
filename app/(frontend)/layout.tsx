@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GrafanaFaro } from "@/components/grafana-faro";
 import {
+  FEED_ALTERNATE,
   SITE_IMAGE,
   SITE_NAME,
   SITE_URL,
@@ -34,8 +35,14 @@ export const metadata: Metadata = {
     images: [SITE_IMAGE],
   },
   icons: {
-    icon: "/icon.svg",
-    apple: "/icon.svg",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  alternates: {
+    types: FEED_ALTERNATE,
   },
 };
 

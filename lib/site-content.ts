@@ -8,6 +8,10 @@ export const SITE_IMAGE = {
   alt: "Khushal Bhardwaj",
 } as const;
 export const TWITTER_HANDLE = "@celeroncoder";
+// RSS <link rel="alternate">. Pages that set `alternates` replace the layout's, so they spread this in.
+export const FEED_ALTERNATE = {
+  "application/rss+xml": [{ url: "/rss.xml", title: SITE_NAME }],
+};
 
 export const profile = {
   name: "Khushal Bhardwaj",

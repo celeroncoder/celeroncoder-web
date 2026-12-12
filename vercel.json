@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/blog/winston-transports",
+      "destination": "/blog/winston-logger-custom-transports",
+      "permanent": true
+    }
+  ]
+}

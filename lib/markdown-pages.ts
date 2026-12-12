@@ -85,6 +85,26 @@ export function renderBlogIndexMarkdown(posts: Post[], origin: string): string {
   ].join("\n\n");
 }
 
+/** llms.txt (llmstxt.org): a short summary and every post, linked to its Markdown mirror. */
+export function renderLlmsTxt(posts: Post[], origin: string): string {
+  const postItems = posts.map(
+    (post) =>
+      `- ${markdownLink(post.title, postMarkdownUrl(origin, post.slug))}: ${singleLine(post.excerpt)}`,
+  );
+
+  return [
+    `# ${profile.name}`,
+    `> Personal website and blog of ${profile.name}. Every page is also served as Markdown: add \`.md\` to its URL.`,
+    "## Posts",
+    postItems.length > 0 ? postItems.join("\n") : "No posts yet.",
+    "## Pages",
+    [
+      `- ${markdownLink("Home", absoluteUrl(origin, "/.md"))}: name, every post, and contact links`,
+      `- ${markdownLink("All posts", absoluteUrl(origin, "/blog.md"))}: every post with its date and summary`,
+    ].join("\n"),
+  ].join("\n\n");
+}
+
 /** Point root-relative link and image targets (e.g. /posts/<slug>/x.png) at the site. */
 function absolutizeTargets(markdown: string, origin: string): string {
   return markdown.replace(/\]\(\/(?!\/)/g, `](${origin}/`);

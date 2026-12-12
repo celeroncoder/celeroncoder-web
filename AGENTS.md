@@ -147,6 +147,11 @@ export function Projects() {
    Markdown mirror), optional `description` (meta description, falls back to `excerpt`), `seoTitle`,
    `readTime`, `tags`, `heroImage` (`src`, `alt`, `width`, `height`), and `draft: true` to hide a post.
    Adding or editing a post means a new build; there is no CMS or database.
+8. **Site files**: `robots.txt`, `favicon.ico` and `apple-touch-icon.png` are static in `public/`.
+   `/sitemap.xml`, `/rss.xml` and `/llms.txt` are force-static route handlers rendered by
+   `lib/site-files.ts` and `lib/markdown-pages.ts`. Redirects live in `vercel.json`, not
+   `next.config.ts`, so they outlive the framework. Pages that set `alternates` spread in
+   `FEED_ALTERNATE` to keep the RSS link.
 
 ---
 

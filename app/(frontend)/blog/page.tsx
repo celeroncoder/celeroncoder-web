@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PostIndex } from "@/components/post-index";
 import { RetroPage, RetroTitle } from "@/components/retro-page";
-import { SITE_IMAGE, SITE_NAME, TWITTER_HANDLE } from "@/lib/site-content";
+import { FEED_ALTERNATE, SITE_IMAGE, SITE_NAME, TWITTER_HANDLE } from "@/lib/site-content";
 
 const title = `Blog | ${SITE_NAME}`;
 
@@ -26,6 +26,7 @@ export const metadata: Metadata = {
     canonical: "/blog",
     types: {
       "text/markdown": "/blog.md",
+      ...FEED_ALTERNATE,
     },
   },
 };
