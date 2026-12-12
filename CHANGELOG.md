@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- **Blog posts are Markdown files in the repo**: Payload CMS is gone. Posts live in
+  `content/posts/<slug>.md` (YAML frontmatter + plain Markdown, no MDX) and their images in
+  `public/posts/<slug>/`. The home page, `/blog`, posts, and the `.md` mirrors are prerendered
+  from these files at build time, with the same URLs, slugs, metadata, heading anchors, and
+  highlighted code. Pipe tables typed into the CMS now render as real tables.
+  `scripts/export-payload-posts.mjs` (`pnpm export:payload`) is the read-only export that
+  produced them.
 - **Link previews and SEO**: the site URL is now `https://www.celeroncoder.com`
   (the old `.tech` domain is gone). Every page has Open Graph and Twitter
   cards using the GitHub avatar; posts use their 1200×630 hero crop when they
@@ -29,6 +36,10 @@ All notable changes to this project are documented here. The format is based on
 
 ### Removed
 
+- Payload CMS: the `/admin` panel, the `/api` REST routes, the Postgres adapter, the Vercel Blob
+  storage adapter, the Resend email adapter (only used for Payload's admin emails), the Lexical
+  editor features, and every `DATABASE_URI`, `PAYLOAD_SECRET`, `BLOB_READ_WRITE_TOKEN`, and
+  `RESEND_API_KEY` read in the code.
 - The dithering shader backgrounds, the green hover-band blog lists, and the
   scroll-spy table-of-contents sidebar.
 - Geist fonts and `scripts/subset-fonts.py` (no web fonts are loaded now), and

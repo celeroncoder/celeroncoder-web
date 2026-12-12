@@ -30,7 +30,13 @@ components/
 
 lib/
 ├── hooks.ts            # Custom hooks (useRedirect)
+├── posts.ts            # Reads blog posts from content/posts
+├── render-post.ts      # Post Markdown -> HTML (heading ids, highlight.js)
 └── utils.ts            # Utility functions (cn)
+
+content/posts/          # Blog posts: <slug>.md, YAML frontmatter + Markdown body
+public/posts/<slug>/    # Images used by a post, linked as /posts/<slug>/<file>
+scripts/                # One-off export-payload-posts.mjs (the old Payload CMS -> Markdown)
 ```
 
 ---
@@ -136,6 +142,11 @@ export function Projects() {
    `lib/site-content.ts`. There is deliberately no site-wide description. Child `openGraph`/`twitter`
    objects replace the layout's wholesale, so pages that set them must pass every field (including `images`).
 6. **No API routes**: Static portfolio site
+7. **Blog posts** are plain Markdown (CommonMark + GFM, no MDX) in `content/posts/<slug>.md`, kept
+   framework-agnostic. Frontmatter: `title`, `slug`, `date`, `updated`, `excerpt` (post list and
+   Markdown mirror), optional `description` (meta description, falls back to `excerpt`), `seoTitle`,
+   `readTime`, `tags`, `heroImage` (`src`, `alt`, `width`, `height`), and `draft: true` to hide a post.
+   Adding or editing a post means a new build; there is no CMS or database.
 
 ---
 
