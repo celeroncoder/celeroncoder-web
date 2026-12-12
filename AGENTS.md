@@ -121,9 +121,9 @@ scripts/                # One-off export-payload-posts.mjs (the old Payload CMS 
    `alt`, `width`, `height`), and `draft: true` to hide a post everywhere. Always read posts
    through `getPosts()`, which drops drafts. Adding or editing a post means a new build.
    Body paragraphs (direct `<p>` children of `#post-body`) are served with CSS `text-align: justify`
-   and set by `src/lib/justify-paragraphs.ts` in the browser: 11 KB gz on every post page, plus
-   16 KB gz of hyphenation patterns on columns under 440px. A paragraph holding anything but
-   inline text (an image) keeps the CSS justify.
+   and set by `src/lib/justify-paragraphs.ts` in the browser (10 KB gz, post pages only; no
+   hyphenation patterns, on purpose). A paragraph holding anything but inline text (an image)
+   keeps the CSS justify.
 5. **URLs**: `build.format: "file"` writes `blog/<slug>.html`; Vercel's `cleanUrls` serves it at
    `/blog/<slug>` and `trailingSlash: false` redirects `/blog/` to `/blog`. `/.md` is a
    `vercel.json` rewrite to `/index.md` (Astro can't emit a file named `.md`). Redirects, rewrites

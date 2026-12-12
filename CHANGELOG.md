@@ -8,12 +8,11 @@ All notable changes to this project are documented here. The format is based on
 ### Added
 
 - **Justified post paragraphs**: body paragraphs on blog posts are set with
-  [fast-justify](https://github.com/aidenybai/fast-justify) (Knuth-Plass line breaking with TeX's
-  US English hyphenation on columns under 440px, whose patterns load only there) by a module
-  script on post pages only, and set again when the column width changes. They are served with plain CSS `text-align: justify`, which stays if the script
+  [fast-justify](https://github.com/aidenybai/fast-justify) (Knuth-Plass line breaking, without
+  added hyphenation) by a module script on post pages only, and set again when the column width or
+  text size changes. They are served with plain CSS `text-align: justify`, which stays if the script
   doesn't run or fails, or the paragraph holds an image. Links, bold and inline code stay single
-  elements, and hyphens are soft hyphens in the text, so screen readers and find-in-page see whole
-  words.
+  elements across line breaks, so screen readers announce a link once.
 
 ### Changed
 

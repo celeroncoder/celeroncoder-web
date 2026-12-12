@@ -6,23 +6,11 @@ const INLINE_TAGS = new Set(["A", "ABBR", "B", "CODE", "DEL", "EM", "I", "INS", 
 /** A paragraph's text nodes in document order, with `null` for each <br>. */
 type Item = Text | null;
 
-/**
- * Columns narrower than this (phones) also break words with TeX's hyphenation patterns, which
- * load only then: wider columns set just as well without them, and they are most of the script.
- */
-const HYPHENATE_BELOW = 440;
-
-type Hyphenate = (word: string) => string[];
-
-/** Breaks a word only after the hyphens it already has, as CSS does. */
-const atHyphens: Hyphenate = (word) => word.replace(/-(?=.)/g, "-\0").split("\0");
+/** Breaks a word only after the hyphens it already has, as CSS does. No hyphens are added. */
+const atHyphens = (word: string) => word.replace(/-(?=.)/g, "-\0").split("\0");
 
 type Segment = {
-  plain: Prepared<string>;
-  /** `plain` with breaks after the hyphens already in the text. */
-  explicit: Prepared<string>;
-  /** `plain` with TeX's breaks too, once the column has been narrow enough to need them. */
-  hyphenated?: Prepared<string>;
+  prepared: Prepared<string>;
   /** Indexes into the paragraph's items, and where each text node starts in the segment's text. */
   nodes: { item: number; start: number }[];
   length: number;
@@ -100,8 +88,8 @@ function readSegments(items: Item[]): Segment[] {
   return pieces
     .filter((piece) => piece.runs.some((run) => run.text.trim()))
     .map((piece) => {
-      const plain = prepare(piece.runs, measure);
-      return { plain, explicit: addHyphenation(plain, atHyphens, measure), nodes: piece.nodes, length: piece.length };
+      const prepared = addHyphenation(prepare(piece.runs, measure), atHyphens, measure);
+      return { prepared, nodes: piece.nodes, length: piece.length };
     });
 }
 
@@ -111,13 +99,13 @@ const GAP = -1;
 /**
  * Sets one segment's lines in place. Each line's text is wrapped in spans with its spacing, and
  * the paragraph doesn't wrap except at a span with `white-space: normal` between lines: the
- * space between words, or a soft hyphen (U+00AD) where a word breaks. Links and other inline
- * elements stay whole, and the browser draws the hyphen as part of the text. The soft hyphen's
- * span holds the next line's first piece too, since Firefox and Safari only break at it when the
- * text on both sides of it is inside that span.
+ * space between words, or a zero-width space (U+200B) after a hyphen already in the text. Links
+ * and other inline elements stay whole. The zero-width space's span holds the next line's first
+ * piece too, since Firefox and Safari only break inside a span when the text on both sides of the
+ * break is in it.
  */
-function setSegment(items: Item[], segment: Segment, width: number, hyphenate: Hyphenate | undefined) {
-  const prepared = hyphenate ? (segment.hyphenated ??= addHyphenation(segment.plain, hyphenate, measure)) : segment.explicit;
+function setSegment(items: Item[], segment: Segment, width: number) {
+  const { prepared } = segment;
   const starts = prepared.starts ?? [];
   const { lines } = breakLines(prepared, width);
 
@@ -132,7 +120,7 @@ function setSegment(items: Item[], segment: Segment, width: number, hyphenate: H
     if (!next) return;
     const nextStart = starts[next.start] + (next.startOffset ?? 0);
     if (nextStart > end) owner.fill(GAP, end, nextStart);
-    else breaks.set(nextStart, line.isHyphenated ? "\u00ad" : "\u200b");
+    else breaks.set(nextStart, "\u200b");
   });
 
   const breakSpan = (text: string) => {
@@ -187,11 +175,11 @@ function readParagraph(element: HTMLElement): Paragraph | undefined {
   return { element, pristine: element.cloneNode(true), segments };
 }
 
-function setParagraph({ element, pristine, segments }: Paragraph, width: number, hyphenate: Hyphenate | undefined) {
+function setParagraph({ element, pristine, segments }: Paragraph, width: number) {
   const copy = pristine.cloneNode(true);
   const items = flatten(copy);
   if (!items) return;
-  for (const segment of segments) setSegment(items, segment, width, hyphenate);
+  for (const segment of segments) setSegment(items, segment, width);
   element.style.whiteSpace = "nowrap";
   element.replaceChildren(...Array.from(copy.childNodes));
 }
@@ -229,8 +217,6 @@ export function justifyParagraphs(container: HTMLElement) {
   const textSize = () => getComputedStyle(container).fontSize;
   let lastTextSize = textSize();
   let lastWidth = 0;
-  let hyphenate: Hyphenate | undefined;
-  let patterns: "loading" | "settled" | undefined;
 
   const layout = () => {
     if (textSize() !== lastTextSize) {
@@ -242,30 +228,10 @@ export function justifyParagraphs(container: HTMLElement) {
     if (!paragraphs.length) return;
     const width = paragraphs[0].element.getBoundingClientRect().width;
     if (width <= 0 || width === lastWidth) return;
-    const isNarrow = width < HYPHENATE_BELOW;
-    if (isNarrow && patterns !== "settled") {
-      // Leave CSS to wrap the paragraphs until the patterns arrive, then set them with the
-      // patterns, or without them if they don't load.
-      if (lastWidth) {
-        lastWidth = 0;
-        for (const paragraph of paragraphs) restoreParagraph(paragraph);
-      }
-      if (!patterns) {
-        patterns = "loading";
-        import("fast-justify/english")
-          .then((english) => (hyphenate = english.hyphenate))
-          .catch(() => undefined)
-          .then(() => {
-            patterns = "settled";
-            layout();
-          });
-      }
-      return;
-    }
     lastWidth = width;
     for (const paragraph of paragraphs) {
       try {
-        setParagraph(paragraph, width, isNarrow ? hyphenate : undefined);
+        setParagraph(paragraph, width);
       } catch {
         restoreParagraph(paragraph);
       }
