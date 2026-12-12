@@ -11,6 +11,7 @@ import type { JSXConvertersFunction } from "@payloadcms/richtext-lexical/react";
 import type { Media as MediaType, Tag } from "@/payload-types";
 import { extractHeadings, nodeToText, outlineLevels } from "@/lib/blog-toc";
 import { ContentsBox } from "@/components/contents-box";
+import { JustifiedParagraph } from "@/components/justified-paragraph";
 import { RetroPage, RetroTitle } from "@/components/retro-page";
 import { SITE_IMAGE, SITE_NAME, SITE_URL, TWITTER_HANDLE } from "@/lib/site-content";
 
@@ -119,6 +120,17 @@ export default async function BlogPostPage({ params }: Props) {
     let headingIndex = 0;
     return {
       ...defaultConverters,
+      paragraph: ({ node, nodesToJSX }) => {
+        const children = nodesToJSX({ nodes: node.children });
+        if (!children.length) {
+          return (
+            <p>
+              <br />
+            </p>
+          );
+        }
+        return <JustifiedParagraph>{children}</JustifiedParagraph>;
+      },
       heading: ({ node, nodesToJSX }) => {
         const children = nodesToJSX({ nodes: node.children });
         // extractHeadings skips empty headings, so they must not take an index here either.
