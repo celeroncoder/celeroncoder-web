@@ -14,7 +14,6 @@
   ],
   "rewrites": [
     { "source": "/.md", "destination": "/index.md" },
-    { "source": "/index", "destination": "/" },
     { "source": "/llm-markdown", "destination": "/index.md" },
     { "source": "/llm-markdown/index", "destination": "/index.md" },
     { "source": "/llm-markdown/:path+", "destination": "/:path+.md" }
