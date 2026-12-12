@@ -126,5 +126,5 @@ scripts/                # One-off export-payload-posts.mjs (the old Payload CMS 
 7. **Site files**: `robots.txt`, `favicon.ico`, `icon.svg` and `apple-touch-icon.png` are static in
    `public/`. `/sitemap.xml`, `/rss.xml` and `/llms.txt` are endpoints in `src/pages`.
 8. **Analytics**: Vercel Web Analytics and Speed Insights (`vercel-insights.astro`, which reports
-   the route, e.g. `/blog/[slug]`), plus Simple Analytics loaded after the page is idle. Cloudflare
+   the route, e.g. `/blog/[slug]`). Nothing else: no third-party scripts. Cloudflare
    works at the zone level; nothing in code.

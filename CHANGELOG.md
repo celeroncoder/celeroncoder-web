@@ -44,7 +44,7 @@ All notable changes to this project are documented here. The format is based on
 ### Removed
 
 - Next.js, Grafana Faro (and its `/o` collector proxy), and the `@vercel/otel` OpenTelemetry
-  traces. Vercel Web Analytics, Speed Insights, and Simple Analytics stay.
+  traces, and the Simple Analytics script. Vercel Web Analytics and Speed Insights stay.
 - Payload CMS: the `/admin` panel, the `/api` REST routes, the Postgres adapter, the Vercel Blob
   storage adapter, the Resend email adapter (only used for Payload's admin emails), the Lexical
   editor features, and every `DATABASE_URI`, `PAYLOAD_SECRET`, `BLOB_READ_WRITE_TOKEN`, and

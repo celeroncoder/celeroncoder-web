@@ -98,16 +98,5 @@ const twitterCard = image === SITE_IMAGE ? "summary" : "summary_large_image";
   <body class="scroll-smooth min-h-screen">
     <slot />
     <VercelInsights route={route} />
-    <script is:inline>
-      // Simple Analytics, loaded once the page is idle after load (what next/script's lazyOnload did).
-      addEventListener("load", () => {
-        const add = () => {
-          const script = document.createElement("script");
-          script.src = "https://scripts.simpleanalyticscdn.com/latest.js";
-          document.body.appendChild(script);
-        };
-        "requestIdleCallback" in window ? requestIdleCallback(add) : setTimeout(add, 1);
-      });
-    </script>
   </body>
 </html>
